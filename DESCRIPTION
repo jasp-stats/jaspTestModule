@@ -11,6 +11,7 @@ License: GPL (>= 2)
 Imports: 
     jaspBase,
     jaspGraphs, 
+    ggplot2,
     svglite,
 	stringi
 Remotes: 

@@ -236,6 +236,14 @@ Description
 
 	Analysis
 	{
+		title:			"Test ColorPicker"
+		qml:			"testColorPicker.qml"
+		func:			"testColorPicker"
+		requiresData:	false
+	}
+
+	Analysis
+	{
 		title:			"Test ComponentsList & TableView layout"
 		qml:			"testComponentsListLayout.qml"
 		func:			"testComponentsListLayout"
