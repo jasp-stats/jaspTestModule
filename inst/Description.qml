@@ -266,6 +266,13 @@ Description
 
 	Analysis
 	{
+		title:			"Test Term Definitions (prototype)"
+		qml:			"testTermDefinitions.qml"
+		func:			"testTermDefinitions"
+	}
+
+	Analysis
+	{
 		title:			"Test Controls layout"
 		qml:			"testControlsLayout.qml"
 		func:			"testControlsLayoutFunc"
