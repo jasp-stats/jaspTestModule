@@ -1,8 +1,8 @@
-# PROTOTYPE (review of jasp-stats/jasp-desktop#6404): shows the options the term-definitions controls give R, and the
+# Shows the options TermsSpecification (jasp-stats/jasp-desktop#6490) gives R, and the
 # model formulas a reader like jaspBase::prepareModelTerms() would build from them (labels -> definitions).
 testTermDefinitionsInternal <- function(jaspResults, dataset, options) {
 
-  definitions <- c(options[["baseTerms"]], options[["addedTerms"]])
+  definitions <- c(options[["terms"]], options[["termsAdded"]])
   byLabel     <- list()
   for (d in definitions)
     if (!is.null(d[["label"]]) && nzchar(d[["label"]])) byLabel[[d[["label"]]]] <- d
@@ -10,7 +10,8 @@ testTermDefinitionsInternal <- function(jaspResults, dataset, options) {
   describe <- function(label) {
     d <- byLabel[[label]]
     if (is.null(d)) return(label)
-    variable <- if (is.list(d[["variable"]])) d[["variable"]][["value"]] else d[["value"]]
+    variable <- if (is.list(d[["variable"]])) d[["variable"]][["value"]] else unlist(d[["value"]][["value"]] %||% d[["value"]])
+    if (length(variable) == 0 || identical(variable, "")) variable <- "constant"
     sprintf("%s = %s(%s)", label, d[["specification"]], variable)
   }
 
@@ -26,7 +27,7 @@ testTermDefinitionsInternal <- function(jaspResults, dataset, options) {
       stringsAsFactors = FALSE)
   }
 
-  table <- createJaspTable(title = "Models", dependencies = c("models", "baseTerms", "addedTerms", "specifyTerms", "predictors"))
+  table <- createJaspTable(title = "Models", dependencies = c("models", "terms", "termsAdded", "specifyTerms", "predictors"))
   table$addColumnInfo(name = "model",       title = "Model",       type = "string")
   table$addColumnInfo(name = "terms",       title = "Terms",       type = "string")
   table$addColumnInfo(name = "definitions", title = "Definitions", type = "string")
@@ -34,6 +35,6 @@ testTermDefinitionsInternal <- function(jaspResults, dataset, options) {
   jaspResults[["models"]] <- table
 
   jaspResults[["options"]] <- createJaspHtml(
-    text = paste0("<pre>", jsonlite::toJSON(options[c("specifyTerms", "baseTerms", "addedTerms", "models")], auto_unbox = TRUE, pretty = TRUE), "</pre>"),
-    title = "Options", dependencies = c("models", "baseTerms", "addedTerms", "specifyTerms"))
+    text = paste0("<pre>", jsonlite::toJSON(options[c("specifyTerms", "terms", "termsAdded", "models")], auto_unbox = TRUE, pretty = TRUE), "</pre>"),
+    title = "Options", dependencies = c("models", "terms", "termsAdded", "specifyTerms"))
 }

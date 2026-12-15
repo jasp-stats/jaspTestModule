@@ -266,7 +266,7 @@ Description
 
 	Analysis
 	{
-		title:			"Test Term Definitions (prototype)"
+		title:			"Test Terms Specification"
 		qml:			"testTermDefinitions.qml"
 		func:			"testTermDefinitions"
 	}

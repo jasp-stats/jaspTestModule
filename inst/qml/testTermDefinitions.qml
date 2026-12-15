@@ -19,22 +19,21 @@ import QtQuick
 import JASP.Controls
 import JASP
 import "./common"
-import "./termDefinitions"
 
-// PROTOTYPE (review of jasp-stats/jasp-desktop#6404): the term specification as separate controls next to a stock
-// FactorsForm. The definitions are two ComponentsLists (a base row per predictor, and added rows), whose computed
-// `label` row controls are the source of the FactorsForm's available terms. No FactorsForm change; the catalogue is a
-// JS file of this module (termDefinitions/termSpecifications.js).
+// The term specification as a separate control (TermsSpecification, jasp-stats/jasp-desktop#6490) next to a stock
+// FactorsForm: no FactorsForm change, and the analysis extends the default catalogue with its own specification.
 Form
 {
 	ExplanationText
 	{
 		text:
-			"<b>Prototype of the term specification as separate controls</b> (review of jasp-desktop#6404).<ul>" +
+			"<b>TermsSpecification</b> (jasp-desktop#6490), the term specification as a control of its own (review of jasp-desktop#6404).<ul>" +
 			"<li>Assign predictors. Check <i>Specify terms</i>: every predictor gets a base row, and further rows can be added with +. " +
 			"Each row gives a term (shown after the arrow), which the models below offer instead of the predictors.</li>" +
 			"<li>Put terms (also interactions) into the models, then change a specification or a parameter: the term must keep its place in every model, also inside an interaction.</li>" +
 			"<li>Uncheck <i>Specify terms</i>: the base terms that are the plain variable go back to being the variables.</li>" +
+			"<li>This analysis adds its own specification, <i>Cube</i>, and offers <i>Rank</i> (opt-in) and a constant offset (an added row without variable).</li>" +
+			"<li>Two rows giving the same term show an error.</li>" +
 			"<li>The output shows the options R gets.</li></ul>"
 	}
 
@@ -51,24 +50,15 @@ Form
 		label:	qsTr("Specify terms")
 	}
 
-	ComponentsList
+	TermsSpecification
 	{
-		id:				baseTerms
-		name:			"baseTerms"
-		title:			qsTr("Terms of the predictors")
-		visible:		specifyTerms.checked
-		source:			"predictors"
-		rowComponent:	TermDefinitionRow { fixedVariable: rowValue; fixedType: rowType }
-	}
-
-	ComponentsList
-	{
-		name:				"addedTerms"
-		title:				qsTr("Further terms")
-		visible:			specifyTerms.checked
-		addItemManually:	true
-		newItemValue:		"term"
-		rowComponent:		TermDefinitionRow { variablesSource: "predictors"; optInSpecifications: ["rank", "normalScores", "offset"] }
+		id:							termsSpecification
+		name:						"terms"
+		variables:					"predictors"
+		visible:					specifyTerms.checked
+		continuousSpecifications:	["default", "rank"]
+		constantSpecifications:		["offsetConstant"]
+		extraSpecifications:		[ { name: "cube", kind: "continuous", "default": true, title: qsTr("Cube: x³"), label: "Cube({x})" } ]
 	}
 
 	FactorsForm
@@ -81,9 +71,7 @@ Form
 		baseTitle:						qsTr("Model")
 		assignAvailableVariablesToList:	-1	// a new term is offered, not put into a model by itself
 		availableVariablesListName:		"availableTerms"
-		availableVariablesList.source:	specifyTerms.checked
-											? [ { values: ["(Intercept)"] }, "baseTerms.label", { name: "addedTerms.label", discard: { values: [""] } } ]
-											: [ "predictors" ]
+		availableVariablesList.source:	specifyTerms.checked ? termsSpecification.termsSource : [ "predictors" ]
 		allowedColumns:					[]
 	}
 }

@@ -1,4 +1,4 @@
-# PROTOTYPE wrapper (written by hand, in the shape of the generated ones).
+# Wrapper written by hand, in the shape of the generated ones.
 
 #' Test Term Definitions (prototype)
 #'
@@ -7,8 +7,8 @@ testTermDefinitions <- function(
           version = "1",
           specifyTerms = FALSE,
           predictors = list(types = list(), value = list()),
-          baseTerms = list(),
-          addedTerms = list(),
+          terms = list(),
+          termsAdded = list(),
           models = list(list(components = list(), name = "model1", title = "Model 1"), list(components = list(), name = "model2", title = "Model 2"))) {
 
    defaultArgCalls <- formals(jaspTestModule::testTermDefinitions)
