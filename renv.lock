@@ -410,7 +410,7 @@
     },
     "jaspBase": {
       "Package": "jaspBase",
-      "Version": "0.20.4",
+      "Version": "0.20.9",
       "Source": "GitHub",
       "Requirements": [
         "cli",
@@ -437,14 +437,13 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "jasp-stats",
       "RemoteRepo": "jaspBase",
-      "RemoteSha": "a1f5d9b740c955f3d9bde8106debdf7293539316"
+      "RemoteSha": "5892ee6c4add9f3094dc8d2f7f4f4f6d21efabd9"
     },
     "jaspGraphs": {
       "Package": "jaspGraphs",
       "Version": "0.20.0",
       "Source": "GitHub",
       "Requirements": [
-        "R",
         "cli",
         "ggplot2",
         "gridExtra",
@@ -463,7 +462,7 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "jasp-stats",
       "RemoteRepo": "jaspGraphs",
-      "RemoteSha": "288d2751131ee6ac17362bd89d2ed7d9c0c67c7c"
+      "RemoteSha": "dbfed0bee84337a700a10f2fb3277db4722715af"
     },
     "jquerylib": {
       "Package": "jquerylib",
@@ -730,6 +729,15 @@
       "Source": "Repository",
       "Requirements": [
         "R"
+      ]
+    },
+    "renv": {
+      "Package": "renv",
+      "Version": "1.3.1",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": [
+        "utils"
       ]
     },
     "rlang": {
