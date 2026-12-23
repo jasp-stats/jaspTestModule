@@ -410,7 +410,7 @@
     },
     "jaspBase": {
       "Package": "jaspBase",
-      "Version": "0.20.9",
+      "Version": "0.20.11",
       "Source": "GitHub",
       "Requirements": [
         "cli",
@@ -437,7 +437,7 @@
       "RemoteHost": "api.github.com",
       "RemoteUsername": "jasp-stats",
       "RemoteRepo": "jaspBase",
-      "RemoteSha": "5892ee6c4add9f3094dc8d2f7f4f4f6d21efabd9"
+      "RemoteSha": "28478903882c27fe15c8f58f7e53aaa02735518d"
     },
     "jaspGraphs": {
       "Package": "jaspGraphs",
