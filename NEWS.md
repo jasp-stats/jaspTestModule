@@ -16,6 +16,9 @@
 
 # jaspTestModule (development version)
 ## Added
+* "Test Terms Specification": form and analysis to try the QML control `TermsSpecification` (jasp-stats/jasp-desktop#6490)
+  with a `FactorsForm`, and the reading of its options with `jaspBase::specifiedModelTerms()` and `prepareModelTerms()`.
+  The analysis has a specification of its own (Cube) in the form and in R.
 * "Test Multi-DataSet": analysis + form to exercise multi-dataset aware analyses
   (`multiDataSetAware` Description entries, the VariablesForm dataset/filter selection,
   the `datasets` handout and encoded-name routing of jaspBase, the readDataSet() guard,

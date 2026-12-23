@@ -266,6 +266,14 @@ Description
 
 	Analysis
 	{
+		title:			"Test Terms Specification"
+		qml:			"testTermDefinitions.qml"
+		func:			"testTermDefinitions"
+		preloadData:	true
+	}
+
+	Analysis
+	{
 		title:			"Test Controls layout"
 		qml:			"testControlsLayout.qml"
 		func:			"testControlsLayoutFunc"
