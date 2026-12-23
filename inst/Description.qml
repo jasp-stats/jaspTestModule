@@ -269,6 +269,7 @@ Description
 		title:			"Test Terms Specification"
 		qml:			"testTermDefinitions.qml"
 		func:			"testTermDefinitions"
+		preloadData:	true
 	}
 
 	Analysis

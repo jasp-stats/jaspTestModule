@@ -20,21 +20,23 @@ import JASP.Controls
 import JASP
 import "./common"
 
-// The term specification as a separate control (TermsSpecification, jasp-stats/jasp-desktop#6490) next to a stock
-// FactorsForm: no FactorsForm change, and the analysis extends the default catalogue with its own specification.
+// The term specification as a separate control (TermsSpecification, jasp-stats/jasp-desktop#6490) that gives its terms to a
+// FactorsForm. The analysis extends the default catalogue with its own specification.
 Form
 {
 	ExplanationText
 	{
 		text:
-			"<b>TermsSpecification</b> (jasp-desktop#6490), the term specification as a control of its own (review of jasp-desktop#6404).<ul>" +
-			"<li>Assign predictors. Check <i>Specify terms</i>: every predictor gets a base row, and further rows can be added with +. " +
-			"Each row gives a term (shown after the arrow), which the models below offer instead of the predictors.</li>" +
+			"<b>TermsSpecification</b> (jasp-desktop#6490): the terms of models are specified in a control of its own.<ul>" +
+			"<li>Assign predictors: they go into the first model, next to the intercept. Every model starts with the intercept as a term.</li>" +
+			"<li>Click <i>Specify variables</i>: every predictor has a row that cannot be removed, and further rows can be added with +. " +
+			"Each row gives a term, which the models below offer.</li>" +
 			"<li>Put terms (also interactions) into the models, then change a specification or a parameter: the term must keep its place in every model, also inside an interaction.</li>" +
-			"<li>Uncheck <i>Specify terms</i>: the base terms that are the plain variable go back to being the variables.</li>" +
-			"<li>This analysis adds its own specification, <i>Cube</i>, and offers <i>Rank</i> (opt-in) and a constant offset (an added row without variable).</li>" +
-			"<li>Two rows giving the same term show an error.</li>" +
-			"<li>The output shows the options R gets.</li></ul>"
+			"<li>This analysis adds its own specification, <i>Cube</i>, and offers <i>Rank</i> and <i>Offset</i> (opt-in) and a constant offset (chosen as the variable of an added row).</li>" +
+			"<li>The intercept and offsets cannot be in an interaction.</li>" +
+			"<li>Two rows giving the same term show an error, and the specifications cannot stay hidden then.</li>" +
+			"<li>Reset makes every predictor a plain term again, and removes the added rows.</li>" +
+			"<li>The output shows the models and columns R makes of the terms, and the options it gets.</li></ul>"
 	}
 
 	VariablesForm
@@ -43,35 +45,35 @@ Form
 		AssignedVariablesList	{ name: "predictors"; title: qsTr("Predictors") }
 	}
 
-	CheckBox
+	Button
 	{
-		id:		specifyTerms
-		name:	"specifyTerms"
-		label:	qsTr("Specify terms")
+		text:		termSpecifications.visible ? qsTr("Hide specifications") : qsTr("Specify variables")
+		onClicked:	termSpecifications.visible = !termSpecifications.visible
 	}
 
 	TermsSpecification
 	{
-		id:							termsSpecification
-		name:						"terms"
-		variables:					"predictors"
-		visible:					specifyTerms.checked
-		continuousSpecifications:	["default", "rank"]
+		id:							termSpecifications
+		name:						"termSpecifications"
+		variables:					["predictors"]
+		continuousSpecifications:	["default", "rank", "offset"]	// "default": those JASP offers to every analysis, and Cube
 		constantSpecifications:		["offsetConstant"]
-		extraSpecifications:		[ { name: "cube", kind: "continuous", "default": true, title: qsTr("Cube: x³"), label: "Cube({x})" } ]
+		// its term is built in R/testTermDefinitions.R
+		extraSpecifications:		[ { name: "cube", kind: "continuous", "default": true, title: qsTr("Cube: x\u00B3"), label: "Cube({x})" } ]
 	}
 
 	FactorsForm
 	{
-		id:								modelsForm
 		name:							"models"
 		allowInteraction:				true
 		initNumberFactors:				2
 		baseName:						"model"
 		baseTitle:						qsTr("Model")
-		assignAvailableVariablesToList:	-1	// a new term is offered, not put into a model by itself
-		availableVariablesListName:		"availableTerms"
-		availableVariablesList.source:	specifyTerms.checked ? termsSpecification.termsSource : [ "predictors" ]
 		allowedColumns:					[]
+		availableVariablesListName:		"availableTerms"
+		availableVariablesList.source:	termSpecifications.termsSource
+		initialTerms:					termSpecifications.initialTerms
+		termsWithoutInteraction:		termSpecifications.termsWithoutInteraction
+		assignAvailableVariablesToList:	termSpecifications.addingTerm ? -1 : 0	// a new variable goes into the first model, an added term does not
 	}
 }

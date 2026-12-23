@@ -1,40 +1,64 @@
-# Shows the options TermsSpecification (jasp-stats/jasp-desktop#6490) gives R, and the
-# model formulas a reader like jaspBase::prepareModelTerms() would build from them (labels -> definitions).
+# Shows the options the QML control TermsSpecification (jasp-stats/jasp-desktop#6490) gives R, and the models and columns
+# jaspBase makes of them, with a specification ("Cube") that only this analysis knows.
 testTermDefinitionsInternal <- function(jaspResults, dataset, options) {
 
-  definitions <- c(options[["terms"]], options[["termsAdded"]])
-  byLabel     <- list()
-  for (d in definitions)
-    if (!is.null(d[["label"]]) && nzchar(d[["label"]])) byLabel[[d[["label"]]]] <- d
-
-  describe <- function(label) {
-    d <- byLabel[[label]]
-    if (is.null(d)) return(label)
-    variable <- if (is.list(d[["variable"]])) d[["variable"]][["value"]] else unlist(d[["value"]][["value"]] %||% d[["value"]])
-    if (length(variable) == 0 || identical(variable, "")) variable <- "constant"
-    sprintf("%s = %s(%s)", label, d[["specification"]], variable)
-  }
-
-  rows <- list()
-  for (model in options[["models"]]) {
-    terms <- model[["components"]]
-    terms <- if (is.list(terms) && !is.null(terms[["value"]])) terms[["value"]] else terms
-    labels <- vapply(terms, function(t) paste(unlist(t), collapse = " * "), character(1))
-    rows[[length(rows) + 1]] <- data.frame(
-      model = model[["title"]],
-      terms = paste(labels, collapse = " + "),
-      definitions = paste(unique(unlist(lapply(unlist(terms), describe))), collapse = "; "),
-      stringsAsFactors = FALSE)
-  }
-
-  table <- createJaspTable(title = "Models", dependencies = c("models", "terms", "termsAdded", "specifyTerms", "predictors"))
-  table$addColumnInfo(name = "model",       title = "Model",       type = "string")
-  table$addColumnInfo(name = "terms",       title = "Terms",       type = "string")
-  table$addColumnInfo(name = "definitions", title = "Definitions", type = "string")
-  if (length(rows) > 0) table$setData(do.call(rbind, rows))
-  jaspResults[["models"]] <- table
+  dependencies <- c("models", "predictors", "termSpecifications", "termSpecificationsActive")
 
   jaspResults[["options"]] <- createJaspHtml(
-    text = paste0("<pre>", jsonlite::toJSON(options[c("specifyTerms", "terms", "termsAdded", "models")], auto_unbox = TRUE, pretty = TRUE), "</pre>"),
-    title = "Options", dependencies = c("models", "terms", "termsAdded", "specifyTerms"))
+    text  = paste0("<pre>", jsonlite::toJSON(options[c("termSpecificationsActive", "termSpecifications", "models")], auto_unbox = TRUE, pretty = TRUE), "</pre>"),
+    title = "Options", dependencies = dependencies, position = 3)
+
+  if (length(options[["predictors"]]) == 0)
+    return()
+
+  dataset  <- dataset[stats::complete.cases(dataset[unlist(options[["predictors"]])]), , drop = FALSE] # most specifications need finite values
+
+  # The models have their terms by label: give them the definitions of these terms, and build them
+  models   <- jaspBase::specifiedModelTerms(options[["models"]], options, "termSpecifications")
+  prepared <- jaspBase::prepareModelTerms(models, dataset, extraSpecifications = .testTermDefinitionsExtraSpecifications())
+
+  .testTermDefinitionsModelsTable( jaspResults, prepared, dependencies)
+  .testTermDefinitionsColumnsTable(jaspResults, prepared, dependencies)
+}
+
+# The R side of `extraSpecifications` in the form
+.testTermDefinitionsExtraSpecifications <- function() {
+  list(
+    list(name = "cube", kind = "continuous", build = function(variable, parameters, values) bquote(.(variable)^3))
+  )
+}
+
+.testTermDefinitionsModelsTable <- function(jaspResults, prepared, dependencies) {
+
+  table <- createJaspTable(title = "Models", dependencies = dependencies, position = 1)
+  table$addColumnInfo(name = "model",   title = "Model",     type = "string")
+  table$addColumnInfo(name = "terms",   title = "Terms",     type = "string")
+  table$addColumnInfo(name = "formula", title = "R formula", type = "string")
+  jaspResults[["models"]] <- table
+
+  for (model in prepared[["models"]])
+    table$addRows(list(
+      model   = model[["title"]],
+      terms   = paste(c(if (model[["intercept"]]) "(Intercept)", model[["terms"]][["label"]]), collapse = " + "),
+      formula = jaspBase::decodeColNames(paste(trimws(deparse(jaspBase::modelTermsFormula(prepared, model[["name"]]))), collapse = " "))
+    ))
+}
+
+# The columns a fit of the models would use, so that also the values of the terms can be checked
+.testTermDefinitionsColumnsTable <- function(jaspResults, prepared, dependencies) {
+
+  table <- createJaspTable(title = "Columns of the Models", dependencies = dependencies, position = 2)
+  table$addColumnInfo(name = "model",  title = "Model",  type = "string", combine = TRUE)
+  table$addColumnInfo(name = "column", title = "Column", type = "string")
+  table$addColumnInfo(name = "mean",   title = "Mean",   type = "number")
+  table$addColumnInfo(name = "sd",     title = "SD",     type = "number")
+  jaspResults[["columns"]] <- table
+
+  for (model in prepared[["models"]]) {
+    design <- jaspBase::modelTermsDesign(prepared, model[["name"]])
+    for (i in seq_along(design))
+      table$addRows(list(model = model[["title"]], column = attr(design, "labels")[i], mean = mean(design[[i]]), sd = stats::sd(design[[i]])))
+  }
+
+  table$addFootnote("Offsets have no column: their coefficient is fixed at 1.")
 }
